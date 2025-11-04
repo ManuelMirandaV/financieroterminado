@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "399568619379",
+    "project_id": "financiero-108e8",
+    "storage_bucket": "financiero-108e8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:399568619379:android:c47fddaa1949617f81e706",
+        "android_client_info": {
+          "package_name": "com.example.financiero"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBD4QQAshRRyWlKCKxXcmduEUz287U0BEc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

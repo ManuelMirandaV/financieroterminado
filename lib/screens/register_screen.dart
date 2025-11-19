@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -18,6 +19,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _register() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
+    final name = _usernameController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -27,18 +29,37 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     try {
-      await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      UserCredential userCredential = await _auth
+          .createUserWithEmailAndPassword(email: email, password: password);
+      String uid = userCredential.user!.uid;
+
+      DocumentReference userRef = FirebaseFirestore.instance
+          .collection('usuarios')
+          .doc(uid);
+
+      DocumentSnapshot doc = await userRef.get();
+
+      if (!doc.exists) {
+        await userRef.set({
+          'nombre': name,
+          'email': email,
+          'rol': 'usuario',
+          'fechaRegistro': FieldValue.serverTimestamp(),
+        });
+      } else {
+        await userRef.update({'nombre': name, 'email': email});
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Usuario registrado correctamente')),
       );
 
+      _navigateToLogin();
+
       _emailController.clear();
       _usernameController.clear();
       _passwordController.clear();
+
     } on FirebaseAuthException catch (e) {
       String mensaje = 'Error al registrar usuario';
       if (e.code == 'email-already-in-use') {
@@ -53,7 +74,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ).showSnackBar(SnackBar(content: Text(mensaje)));
     }
   }
-
 
   void _navigateToLogin() {
     Navigator.pop(context);
@@ -81,11 +101,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     border: Border.all(color: Colors.black, width: 1),
                   ),
 
-                  child: Icon(
-                    Icons.arrow_back,
-                    color: Colors.white,
-                    size: 30,
-                  ),
+                  child: Icon(Icons.arrow_back, color: Colors.white, size: 30),
                 ),
               ),
               const SizedBox(height: 80),

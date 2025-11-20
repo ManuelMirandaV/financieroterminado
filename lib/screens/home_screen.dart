@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:financiero/widgets/custom_floating_button.dart';
+import 'package:financiero/widgets/custom_navigation_bar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -10,18 +12,129 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  Stream<QuerySnapshot<Map<String, dynamic>>> getIncomes() {
+  Widget _listTransactions() {
     String uid = FirebaseAuth.instance.currentUser!.uid;
 
-    return FirebaseFirestore.instance
-        .collection("usuarios")
-        .doc(uid)
-        .collection("transacciones")
-        .snapshots();
+    return StreamBuilder(
+      stream: FirebaseFirestore.instance
+          .collection("usuarios")
+          .doc(uid)
+          .collection("transacciones")
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Center(
+            child: CircularProgressIndicator(color: const Color(0xFF65C1F7)),
+          );
+        }
+
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return Column(
+            children: [
+              SizedBox(height: 50),
+              Icon(Icons.info_outline, size: 80, color: Colors.black26),
+              SizedBox(height: 20),
+              Text(
+                "No hay transacciones registradas.",
+                style: TextStyle(fontSize: 18, color: Colors.black26),
+              ),
+            ],
+          );
+        }
+
+        final ingresos = snapshot.data!;
+
+        return ListView.builder(
+          itemCount: ingresos.size,
+          itemBuilder: (context, index) {
+            final item = ingresos.docs[index].data();
+            return Padding(
+              padding: EdgeInsets.only(left: 50, right: 50, bottom: 10),
+              child: Container(
+                height: 75,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.black, width: 1),
+                ),
+                child: ListTile(
+                  leading: Icon(
+                    item["tipo"].toString().toLowerCase() == "ingreso" ? Icons.add : Icons.remove,
+                    weight: 40,
+                    size: 30,
+                    color: item["tipo"].toString().toLowerCase() == "ingreso"
+                        ? Colors.green
+                        : Colors.red,
+                  ),
+                  title: Text(
+                    item["categoria"],
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                  ),
+                  subtitle: Text(
+                    item["descripcion"],
+                    style: TextStyle(fontSize: 17),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Text(
+                    "\$${item["monto"]}",
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
-  void _navigateToLogin() {
-    Navigator.pushReplacementNamed(context, '/login');
+  Widget _currentBalanceWidget() {
+    String uid = FirebaseAuth.instance.currentUser!.uid;
+
+    return StreamBuilder(
+      stream: FirebaseFirestore.instance
+          .collection("usuarios")
+          .doc(uid)
+          .collection("transacciones")
+          .snapshots(),
+
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return Text(
+            "Cargando...",
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 35,
+              fontWeight: FontWeight.w600,
+            ),
+          );
+        }
+
+        final docs = snapshot.data!.docs;
+        double balance = 0;
+
+        for (var doc in docs) {
+          final data = doc.data();
+          final monto = (data["monto"] as num).toDouble();
+          final tipo = data["tipo"];
+
+          if (tipo.toString().toLowerCase() == "ingreso") {
+            balance += monto;
+          } else {
+            balance -= monto;
+          }
+        }
+
+        return Text(
+          "\$${balance.toStringAsFixed(2)}",
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 35,
+            fontWeight: FontWeight.w600,
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -53,15 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         fontWeight: FontWeight.normal,
                       ),
                     ),
-
-                    Text(
-                      "\$10000",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 35,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    _currentBalanceWidget(),
                   ],
                 ),
               ),
@@ -74,126 +179,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.normal),
               ),
             ),
-
             SizedBox(height: 10),
-            Expanded(
-              child: StreamBuilder(
-                stream: getIncomes(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator());
-                  }
-
-                  if (!snapshot.hasData  || snapshot.data!.docs.isEmpty) {
-                    return Text("No hay ingresos");
-                  }
-
-                  final ingresos = snapshot.data!;
-
-                  return ListView.builder(
-                    itemCount: ingresos.size,
-                    itemBuilder: (context, index) {
-                      final item = ingresos.docs[index].data();
-                      return Padding(
-                        padding: EdgeInsets.only(left: 50, right: 50, bottom: 10),
-                        child: Container(
-                          height: 75,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.black, width: 1),
-                          ),
-                          child: ListTile(
-                            leading: Icon(
-                              item["tipo"] == "ingreso"
-                                  ? Icons.add
-                                  : Icons.remove,
-                              weight: 40,
-                              size: 30,
-                              color: item["tipo"] == "ingreso"
-                                  ? Colors.green
-                                  : Colors.red,
-                            ),
-                            title: Text(
-                              item["categoria"],
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            subtitle: Text(
-                              item["descripcion"],
-                              style: TextStyle(fontSize: 17),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            trailing: Text(
-                              "\$${item["monto"]}",
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
+            Expanded(child: _listTransactions()),
           ],
         ),
       ),
-      floatingActionButton: SizedBox(
-        width: 70,
-        height: 70,
-        child: FloatingActionButton(
-          onPressed: () {
-            print("Botón central presionado!");
-          },
-          backgroundColor: const Color(0xFF65C1F7),
-          elevation: 0,
-          shape: CircleBorder(side: BorderSide(color: Colors.black, width: 1)),
-          child: Icon(Icons.add, color: Colors.white, size: 35),
-        ),
-      ),
+      floatingActionButton: const CustomFloatingButton(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: Material(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(0)),
-          side: BorderSide(color: Colors.black, width: 1),
-        ),
-        child: BottomAppBar(
-          color: Colors.transparent,
-          // Material ya pinta el fondo
-          notchMargin: 6,
-          elevation: 0,
-          shape: CircularNotchedRectangle(),
-          child: SizedBox(
-            height: 60,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                IconButton(icon: Icon(Icons.home), onPressed: () {}),
-                SizedBox(width: 40),
-                IconButton(
-                  icon: Icon(Icons.logout),
-                  onPressed: _navigateToLogin,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      bottomNavigationBar: const CustomNavigationBar()
     );
   }
 }
 
-/**
- * ListTile(
-    title: Text(item["categoria"]),
-    subtitle: Text(item["descripcion"]),
-    trailing: Text("\$${item["monto"]}"),
-    ),
- */

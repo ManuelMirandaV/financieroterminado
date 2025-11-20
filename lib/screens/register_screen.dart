@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../utils/notifications.dart';
+
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -50,16 +52,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         await userRef.update({'nombre': name, 'email': email});
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Usuario registrado correctamente')),
-      );
-
       _navigateToLogin();
 
       _emailController.clear();
       _usernameController.clear();
       _passwordController.clear();
-
     } on FirebaseAuthException catch (e) {
       String mensaje = 'Error al registrar usuario';
       if (e.code == 'email-already-in-use') {
@@ -69,9 +66,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       } else if (e.code == 'weak-password') {
         mensaje = 'La contraseña es muy débil';
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(mensaje)));
+
+      Notifications.showError(mensaje, context);
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:financiero/screens/home_screen.dart';
 import 'package:financiero/screens/login_screen.dart';
 import 'package:financiero/screens/register_screen.dart';
+import 'package:financiero/screens/register_transaction_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -28,6 +29,7 @@ class MyApp extends StatelessWidget {
         '/register': (context) => const RegisterScreen(),
         '/login': (context) => const LoginScreen(),
         '/home' : (context) => const HomeScreen(),
+        '/transaction': (context) => const RegisterTransactionScreen(),
       },
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),

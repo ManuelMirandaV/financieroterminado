@@ -41,48 +41,48 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAvB2rnD3SsQYGH7O9TITtNiMR0MEY4jDM',
-    appId: '1:399568619379:web:964ce4fc4b757fac81e706',
-    messagingSenderId: '399568619379',
-    projectId: 'financiero-108e8',
-    authDomain: 'financiero-108e8.firebaseapp.com',
-    storageBucket: 'financiero-108e8.firebasestorage.app',
-    measurementId: 'G-BKCV653Z2D',
+    apiKey: 'AIzaSyBZClq7H8bArl4vjMhLCR8VCub-GRsGi3M',
+    appId: '1:703197485241:web:991d83bbed05ac6b54a368',
+    messagingSenderId: '703197485241',
+    projectId: 'financiero-ee614',
+    authDomain: 'financiero-ee614.firebaseapp.com',
+    storageBucket: 'financiero-ee614.firebasestorage.app',
+    measurementId: 'G-8XL73X6V5N',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBD4QQAshRRyWlKCKxXcmduEUz287U0BEc',
-    appId: '1:399568619379:android:c47fddaa1949617f81e706',
-    messagingSenderId: '399568619379',
-    projectId: 'financiero-108e8',
-    storageBucket: 'financiero-108e8.firebasestorage.app',
+    apiKey: 'AIzaSyDHfy0TjitU2ta-GMkBvZjpzRNl43n2m88',
+    appId: '1:703197485241:android:8d7f0971e92f0dd454a368',
+    messagingSenderId: '703197485241',
+    projectId: 'financiero-ee614',
+    storageBucket: 'financiero-ee614.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyA94srwSikK8_48dn98Q2-nPhqoPSdTj_U',
-    appId: '1:399568619379:ios:b85f9202b8ee285081e706',
-    messagingSenderId: '399568619379',
-    projectId: 'financiero-108e8',
-    storageBucket: 'financiero-108e8.firebasestorage.app',
+    apiKey: 'AIzaSyBFPN6ilu7rKkg4Hom9IdbJ1YmQV4Coodk',
+    appId: '1:703197485241:ios:ceed7e44217577f954a368',
+    messagingSenderId: '703197485241',
+    projectId: 'financiero-ee614',
+    storageBucket: 'financiero-ee614.firebasestorage.app',
     iosBundleId: 'com.example.financiero',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyA94srwSikK8_48dn98Q2-nPhqoPSdTj_U',
-    appId: '1:399568619379:ios:b85f9202b8ee285081e706',
-    messagingSenderId: '399568619379',
-    projectId: 'financiero-108e8',
-    storageBucket: 'financiero-108e8.firebasestorage.app',
+    apiKey: 'AIzaSyBFPN6ilu7rKkg4Hom9IdbJ1YmQV4Coodk',
+    appId: '1:703197485241:ios:ceed7e44217577f954a368',
+    messagingSenderId: '703197485241',
+    projectId: 'financiero-ee614',
+    storageBucket: 'financiero-ee614.firebasestorage.app',
     iosBundleId: 'com.example.financiero',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyAvB2rnD3SsQYGH7O9TITtNiMR0MEY4jDM',
-    appId: '1:399568619379:web:c4595a3596aa6e4481e706',
-    messagingSenderId: '399568619379',
-    projectId: 'financiero-108e8',
-    authDomain: 'financiero-108e8.firebaseapp.com',
-    storageBucket: 'financiero-108e8.firebasestorage.app',
-    measurementId: 'G-DZ91TCWQ07',
+    apiKey: 'AIzaSyBZClq7H8bArl4vjMhLCR8VCub-GRsGi3M',
+    appId: '1:703197485241:web:395643d8234485dd54a368',
+    messagingSenderId: '703197485241',
+    projectId: 'financiero-ee614',
+    authDomain: 'financiero-ee614.firebaseapp.com',
+    storageBucket: 'financiero-ee614.firebasestorage.app',
+    measurementId: 'G-5432RPGPG7',
   );
 }

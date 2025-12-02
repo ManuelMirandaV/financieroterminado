@@ -1,5 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
+import '../utils/notifications.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -18,6 +21,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _register() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
+    final name = _usernameController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -27,14 +31,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     try {
-      await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      UserCredential userCredential = await _auth
+          .createUserWithEmailAndPassword(email: email, password: password);
+      String uid = userCredential.user!.uid;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Usuario registrado correctamente')),
-      );
+      DocumentReference userRef = FirebaseFirestore.instance
+          .collection('usuarios')
+          .doc(uid);
+
+      DocumentSnapshot doc = await userRef.get();
+
+      if (!doc.exists) {
+        await userRef.set({
+          'nombre': name,
+          'email': email,
+          'rol': 'usuario',
+          'fechaRegistro': FieldValue.serverTimestamp(),
+        });
+      } else {
+        await userRef.update({'nombre': name, 'email': email});
+      }
+
+      _navigateToLogin();
 
       _emailController.clear();
       _usernameController.clear();
@@ -48,12 +66,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       } else if (e.code == 'weak-password') {
         mensaje = 'La contraseña es muy débil';
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(mensaje)));
+
+      Notifications.showError(mensaje, context);
     }
   }
-
 
   void _navigateToLogin() {
     Navigator.pop(context);
@@ -62,138 +78,150 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F2F2),
-      body: Center(
-        child: SizedBox(
-          width: 360,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 70),
-              InkWell(
-                onTap: _navigateToLogin,
-                child: Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF65C1F7),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.black, width: 1),
-                  ),
-
-                  child: Icon(
-                    Icons.arrow_back,
-                    color: Colors.white,
-                    size: 30,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 80),
-              Text(
-                "Registrate",
-                textAlign: TextAlign.left,
-                style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
-              ),
-              Text(
-                "Registrar una cuenta que",
-                textAlign: TextAlign.left,
-                style: TextStyle(fontSize: 25, fontWeight: FontWeight.normal),
-              ),
-              Text(
-                "utilizaras para iniciar sesion.",
-                textAlign: TextAlign.left,
-                style: TextStyle(fontSize: 25, fontWeight: FontWeight.normal),
-              ),
-              const SizedBox(height: 30),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.black, width: 1),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child: TextField(
-                    controller: _emailController,
-                    style: const TextStyle(color: Colors.black54, fontSize: 20),
-                    decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'Correo Electronico',
-                      hintStyle: TextStyle(fontSize: 20, color: Colors.black54),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 15),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.black, width: 1),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child: TextField(
-                    controller: _usernameController,
-                    style: const TextStyle(color: Colors.black54, fontSize: 20),
-                    decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'Nombre de Usuario',
-                      hintStyle: TextStyle(fontSize: 20, color: Colors.black54),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 15),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.black, width: 1),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child: TextField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    style: const TextStyle(
-                      color: Colors.black54,
-                      fontFamily: "inter-regular",
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF6EA6B4), Color(0xFFB8A285)],
+          ),
+        ),
+        child: Center(
+          child: Container(
+            width: 330,
+            padding: const EdgeInsets.all(25),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.65),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    "Registro",
+                    style: TextStyle(
                       fontSize: 20,
-                    ),
-                    decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'Contraseña',
-                      hintStyle: TextStyle(fontSize: 20, color: Colors.black54),
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2,
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 30),
-              InkWell(
-                onTap: _register,
-                child: Container(
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF65C1F7),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.black, width: 1),
+                  const SizedBox(height: 25),
+
+                  // Email
+                  _buildTextField(
+                    controller: _emailController,
+                    icon: Icons.email,
+                    hint: "Email",
+                    isPassword: false,
                   ),
-                  child: const Center(
-                    child: Text(
-                      "Registrar",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                  const SizedBox(height: 20),
+
+                  // Username
+                  _buildTextField(
+                    controller: _usernameController,
+                    icon: Icons.person,
+                    hint: "Nombre",
+                    isPassword: false,
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Password
+                  _buildTextField(
+                    controller: _passwordController,
+                    icon: Icons.lock,
+                    hint: "Contraseña",
+                    isPassword: true,
+                  ),
+                  const SizedBox(height: 30),
+                  GestureDetector(
+                    onTap: _register,
+                    child: Container(
+                      width: double.infinity,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.green.shade300,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Center(
+                        child: Text(
+                          "Registrarse",
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.black,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 15),
+
+                  // Go Back Button (Login)
+                  GestureDetector(
+                    onTap: _navigateToLogin,
+                    child: Container(
+                      width: double.infinity,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Center(
+                        child: Text(
+                          "Regresar al login",
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.black,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+
+  // 👇 Usa el mismo helper del Login
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required IconData icon,
+    required String hint,
+    required bool isPassword,
+  }) {
+    return Container(
+      height: 50,
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.55),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(width: 10),
+          Icon(icon, color: Colors.white70),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              obscureText: isPassword,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: const TextStyle(color: Colors.white54),
+                border: InputBorder.none,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

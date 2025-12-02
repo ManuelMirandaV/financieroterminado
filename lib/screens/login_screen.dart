@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../utils/notifications.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -30,7 +32,6 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       Navigator.pushReplacementNamed(context, '/home');
-
     } on FirebaseAuthException catch (e) {
       String mensaje = "Contraseña o correo incorrecto";
 
@@ -44,13 +45,11 @@ class _LoginScreenState extends State<LoginScreen> {
         mensaje = "Demasiados intentos, inténtalo más tarde";
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(mensaje)),
-      );
+      Notifications.showError(mensaje, context);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error inesperado: $e")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error inesperado: $e")));
     }
   }
 
@@ -61,107 +60,138 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F2F2),
-      body: Center(
-        child: SizedBox(
-          width: 360,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 200),
-              Text(
-                "Inicia Sesion",
-                textAlign: TextAlign.left,
-                style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
-              ),
-              Text(
-                "Utiliza tu contraseña y ",
-                textAlign: TextAlign.left,
-                style: TextStyle(fontSize: 25, fontWeight: FontWeight.normal),
-              ),
-              Text(
-                "correo para continuar.",
-                textAlign: TextAlign.left,
-                style: TextStyle(fontSize: 25, fontWeight: FontWeight.normal),
-              ),
-              const SizedBox(height: 30),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.black, width: 1),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child: TextField(
-                    controller: _emailController,
-                    style: const TextStyle(color: Colors.black54, fontSize: 20),
-                    decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'Correo Electronico',
-                      hintStyle: TextStyle(fontSize: 20, color: Colors.black54),
-                    ),
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF6EA6B4), Color(0xFFB8A285)],
+          ),
+        ),
+        child: Center(
+          child: Container(
+            width: 330,
+            padding: const EdgeInsets.all(25),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.65),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  "Login",
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2,
                   ),
                 ),
-              ),
-              const SizedBox(height: 15),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.black, width: 1),
+                const SizedBox(height: 25),
+
+                // Email
+                _buildTextField(
+                  controller: _emailController,
+                  icon: Icons.person,
+                  hint: "Correo",
+                  isPassword: false,
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child: TextField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    style: const TextStyle(
-                      color: Colors.black54,
-                      fontFamily: "inter-regular",
-                      fontSize: 20,
+                const SizedBox(height: 20),
+
+                // Password
+                _buildTextField(
+                  controller: _passwordController,
+                  icon: Icons.lock,
+                  hint: "Contraseña",
+                  isPassword: true,
+                ),
+                const SizedBox(height: 25),
+
+                // LOGIN button
+                GestureDetector(
+                  onTap: _login,
+                  child: Container(
+                    width: double.infinity,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(6),
                     ),
-                    decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'Contraseña',
-                      hintStyle: TextStyle(fontSize: 20, color: Colors.black54),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              InkWell(
-                onTap: _navigateToRegister,
-                child: Text(
-                  "No tienes una cuenta? Regístrate",
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.normal),
-                ),
-              ),
-              const SizedBox(height: 30),
-              InkWell(
-                onTap: _login,
-                child: Container(
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF65C1F7),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.black, width: 1),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      "Continuar",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                    child: const Center(
+                      child: Text(
+                        "Entrar",
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                GestureDetector(
+                  onTap: _navigateToRegister,
+                  child: Container(
+                    width: double.infinity,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: Colors.green.shade300,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        "Registrarse",
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required IconData icon,
+    required String hint,
+    required bool isPassword,
+  }) {
+    return Container(
+      height: 50,
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.55),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(width: 10),
+          Icon(icon, color: Colors.white70),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              obscureText: isPassword,
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: const TextStyle(color: Colors.white54),
+                border: InputBorder.none,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
